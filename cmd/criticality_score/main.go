@@ -43,6 +43,7 @@ const defaultLogLevel = zapcore.InfoLevel
 var (
 	gcpProjectFlag        = flag.String("gcp-project-id", "", "the Google Cloud Project ID to use. Auto-detects by default.")
 	depsdevDisableFlag    = flag.Bool("depsdev-disable", false, "disables the collection of signals from deps.dev.")
+	mentionsDisableFlag   = flag.Bool("mentions-disable", false, "disables the github-mentions signal source (avoids /search/commits secondary rate limits).")
 	depsdevDatasetFlag    = flag.String("depsdev-dataset", collector.DefaultGCPDatasetName, "the BigQuery dataset name to use.")
 	depsdevTTLFlag        = flag.Int("depsdev-expiration", 0, "the default expiration (`hours`) to use for deps.dev tables. No expiration by default.")
 	scoringDisableFlag    = flag.Bool("scoring-disable", false, "disables the generation of scores.")
@@ -156,6 +157,9 @@ func main() {
 		collector.GCPProject(*gcpProjectFlag),
 		collector.GCPDatasetName(*depsdevDatasetFlag),
 		collector.GCPDatasetTTL(time.Hour * time.Duration(*depsdevTTLFlag)),
+	}
+	if *mentionsDisableFlag {
+		opts = append(opts, collector.DisableSource(collector.SourceTypeGitHubMentions))
 	}
 	if *depsdevDisableFlag {
 		opts = append(opts, collector.DisableSource(collector.SourceTypeDepsDev))
